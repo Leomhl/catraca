@@ -14,7 +14,7 @@
 - Na mesma transação da compra, uma linha em `charges` guarda o resultado que o gateway simulado vai dar e a hora em que ele responde (`respond_at`). A compra é respondida em seguida, sem esperar.
 - Um laço no processo da aplicação busca, a cada 200 ms, as cobranças vencidas e aplica o resultado, uma transação por evento. Só ingresso `pending` muda; a cobrança é marcada como entregue de qualquer forma.
 - A espera fica no banco, não em `setTimeout`: reiniciar o produto não perde resposta.
-- **Tempos padrão**: rápido de 2,1 a 4,3 s e lento de 30,5 a 38,5 s, dentro das faixas do brief, com folga para o intervalo de busca. `GATEWAY_FAST_MS` e `GATEWAY_SLOW_MS` mudam as faixas em teste.
+- **Tempos padrão**: rápido de 2,1 a 3,5 s e lento de 30,5 a 38,5 s, dentro das faixas do brief, com folga para o intervalo de busca. `GATEWAY_FAST_MS` e `GATEWAY_SLOW_MS` mudam as faixas em teste.
 
 ### Ingresso
 

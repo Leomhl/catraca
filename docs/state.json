@@ -20,7 +20,7 @@
       "id": "F03",
       "name": "Compra e vagas",
       "wave": 3,
-      "status": "concluida",
+      "status": "em_andamento",
       "folder": "docs/features/F03-compra-e-vagas",
       "latestReport": "docs/features/F03-compra-e-vagas/evaluations/001.md"
     },
