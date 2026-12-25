@@ -7,7 +7,7 @@
 - **Corrida com o gateway**: a entrega também espera a trava e só muda ingresso `pending` (F03). A resposta que chega depois é marcada como entregue e ignorada. O trigger de transições recusa qualquer caminho a partir de `refunded` e `cancelled`.
 - **Irreversível no banco**: a migração `004_cancellation.sql` cria um trigger em `events`. Um evento cancelado não aceita mudança em nenhuma coluna, exceto `occupied`, que os próprios ingressos atualizam ao serem estornados. O mesmo trigger recusa cancelar rascunho e despublicar.
 - **Quem pode**: a rota fica sob o filtro de dono da F02; evento alheio responde 404. Só `published` é cancelado: rascunho responde 422 com mensagem, e cancelar de novo volta à página sem efeito.
-- **Página de gestão**: no evento cancelado, o formulário de edição e os botões de publicar e cancelar saem, e aparece o aviso `Evento cancelado`. O botão de cancelar fica atrás de uma caixa de confirmação (`required`) no próprio formulário, porque a ação não tem volta; o servidor não exige a caixa.
+- **Página de gestão**: no evento cancelado, o formulário de edição e os botões de publicar e cancelar saem, e aparece o aviso `Evento cancelado`. O botão `Cancelar evento` vem com um texto que diz que a ação não tem volta.
 - **"Meus ingressos"** mostra `estornado` e `cancelado` sem mudança de código, pelos rótulos da F03.
 
 ## Rota
