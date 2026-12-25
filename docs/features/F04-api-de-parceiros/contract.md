@@ -3,6 +3,7 @@
 ## Pré-requisitos
 
 - Produto no ar com `./scripts/up.sh`, sem `GATEWAY_FAST_MS` nem `GATEWAY_SLOW_MS`; `API=http://localhost:$CATRACA_PORT`; `KEY` do README.
+- Corpo da compra: `{ "buyerEmail": "ana@example.com", "cardNumber": "4000000000000001" }`, com `Content-Type: application/json`.
 - Eventos criados e publicados pela interface, com as contas da seed.
 
 ## Itens

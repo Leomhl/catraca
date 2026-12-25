@@ -17,6 +17,8 @@
 | `POST /api/partner/events/:id/purchases` | 202 `{ticketId, code, status}` | 401, 422, 404 `event_not_available`, 409 `sold_out` |
 | `GET /api/partner/tickets/:id` | 200 `{ticketId, code, eventId, status, checkedIn}` | 401, 404 `ticket_not_found` |
 
+Corpo da compra: `{ "buyerEmail": "ana@example.com", "cardNumber": "4000000000000001" }`, dois textos obrigatórios. Campo a mais é ignorado.
+
 Rota desconhecida sob `/api/partner`, com chave válida: 404 `not_found`. Falha interna: 500 `internal_error`.
 
 ## Arquivos
