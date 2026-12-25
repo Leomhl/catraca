@@ -28,7 +28,7 @@
       "id": "F04",
       "name": "API de parceiros",
       "wave": 4,
-      "status": "pendente",
+      "status": "em_andamento",
       "folder": "docs/features/F04-api-de-parceiros",
       "latestReport": null
     },
@@ -36,7 +36,7 @@
       "id": "F05",
       "name": "Cancelamento",
       "wave": 4,
-      "status": "pendente",
+      "status": "em_andamento",
       "folder": "docs/features/F05-cancelamento",
       "latestReport": null
     },
