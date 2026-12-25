@@ -56,6 +56,8 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-teste`
 - F04, branch `feat/f04-api-de-parceiros`: PR_F04_URL
 - F05, branch `feat/f05-cancelamento`: PR_F05_URL
 
+As duas branches foram desenvolvidas ao mesmo tempo e integradas à `main` na máquina local, antes de o repositório ir para o GitHub. Os PRs foram abertos na publicação, com os commits originais, e por isso a data de abertura deles é posterior à dos merges.
+
 ## Decisões
 
 **Stack.** Node 24 com TypeScript executado sem etapa de build, Express 5, PostgreSQL 16 e HTML gerado no servidor. São poucas peças para um MVP, e o PostgreSQL oferece o que R07 pede: trava de linha, constraints e triggers. Tudo roda em contêiner, com versões fixadas.
