@@ -1,8 +1,10 @@
 import { type Request, type Response, Router } from "express";
+import { checkIn } from "../checkin/service.ts";
 import { field } from "../http/form.ts";
 import { page } from "../http/layout.ts";
 import { currentUser, signedUser } from "../http/session.ts";
 import { cancelEvent } from "./cancellation.ts";
+import { loadDashboard } from "./dashboard.ts";
 import {
   createEvent,
   type Event,
@@ -69,10 +71,10 @@ organizerRoutes.use("/eventos/:id", async (req, res, next) => {
 const managedEvent = (res: Response): Event => res.locals.event;
 
 async function sendManagePage(res: Response, state: ManageState = {}): Promise<void> {
-  const user = signedUser(res);
-  // Relê: a operação que acabou de rodar, ou outra simultânea, pode ter mudado o evento.
-  const event = (await findOwnedEvent(managedEvent(res).id, user.id)) ?? managedEvent(res);
-  res.status(state.error ? 422 : 200).send(page(event.name, user, manageView(event, state)));
+  // Relê o evento: a operação que acabou de rodar, ou outra simultânea, pode tê-lo mudado.
+  const event = await loadDashboard(managedEvent(res).id);
+  const body = page(event.name, signedUser(res), manageView(event, state));
+  res.status(state.error ? 422 : 200).send(body);
 }
 
 const managePath = (res: Response) => `/organizador/eventos/${managedEvent(res).id}`;
@@ -96,4 +98,9 @@ organizerRoutes.post("/eventos/:id/cancelar", async (_req, res) => {
   const error = await cancelEvent(managedEvent(res).id);
   if (error) return sendManagePage(res, { error });
   res.redirect(303, managePath(res));
+});
+
+organizerRoutes.post("/eventos/:id/checkin", async (req, res) => {
+  const result = await checkIn(managedEvent(res).id, field(req, "code"));
+  await sendManagePage(res, { checkIn: result });
 });

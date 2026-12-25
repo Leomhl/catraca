@@ -9,6 +9,7 @@ const STYLE = html`
   label { display: grid; }
   input, button { font: inherit; padding: .4rem .6rem; }
   table { border-collapse: collapse; } th, td { border: 1px solid #ccc; padding: .4rem .7rem; text-align: left; }
+  dl { display: grid; grid-template-columns: max-content auto; gap: .25rem 1rem; } dd { margin: 0; font-weight: 600; }
   .notice { border-left: 4px solid #555; background: #f2f2f2; padding: .5rem .75rem; }
   .error { border-color: #b00020; }
 `;
