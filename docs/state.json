@@ -4,9 +4,9 @@
       "id": "F01",
       "name": "Contas e acesso",
       "wave": 1,
-      "status": "em_andamento",
+      "status": "concluida",
       "folder": "docs/features/F01-contas-e-acesso",
-      "latestReport": "docs/features/F01-contas-e-acesso/evaluations/001.md"
+      "latestReport": "docs/features/F01-contas-e-acesso/evaluations/002.md"
     },
     {
       "id": "F02",
