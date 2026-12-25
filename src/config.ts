@@ -16,6 +16,7 @@ function range(name: string, min: number, max: number): [number, number] {
 export const config = {
   databaseUrl: required("DATABASE_URL"),
   port: Number(process.env.PORT || 4310),
+  partnerApiKey: required("PARTNER_API_KEY"),
   // Dentro das faixas do brief (2 a 5 s e 30 a 40 s), com folga para a entrega da resposta.
   gatewayFastMs: range("GATEWAY_FAST_MS", 2_100, 4_300),
   gatewaySlowMs: range("GATEWAY_SLOW_MS", 30_500, 38_500),

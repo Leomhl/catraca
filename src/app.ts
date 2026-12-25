@@ -5,6 +5,7 @@ import { organizerRoutes, showcaseRoutes } from "./events/routes.ts";
 import { html } from "./http/html.ts";
 import { page } from "./http/layout.ts";
 import { currentUser, loadUser, requireRole } from "./http/session.ts";
+import { partnerRoutes } from "./partner/routes.ts";
 import { ticketRoutes } from "./tickets/routes.ts";
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
@@ -31,6 +32,9 @@ export function createApp(): Express {
     await pool.query("SELECT 1");
     res.send("ok");
   });
+
+  // Antes da sessão: aqui só a chave de parceiro autentica.
+  app.use("/api/partner", partnerRoutes);
 
   app.use(loadUser, express.urlencoded({ extended: false }));
   app.use(accountRoutes, showcaseRoutes, ticketRoutes);
