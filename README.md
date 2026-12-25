@@ -36,6 +36,7 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-teste`
 | Artefato | Onde |
 |---|---|
 | Porta de entrada dos agentes | [AGENTS.md](AGENTS.md) (o [CLAUDE.md](CLAUDE.md) aponta para ele) |
+| Brief da fundadora, com as regras R01 a R13 | [docs/brief.md](docs/brief.md) |
 | PRD: features, grafo, waves e critérios | [docs/PRD.md](docs/PRD.md) |
 | Estado do projeto | [docs/state.json](docs/state.json) |
 | Instruções do implementador e do avaliador | [docs/prompts/](docs/prompts) |

@@ -1,6 +1,6 @@
 # PRD: Catraca
 
-A Catraca vende ingressos para eventos pequenos. Este documento transforma o brief da fundadora (regras R01 a R13) em features que se conectam. A tentativa anterior falhou no encontro entre features, não dentro delas; por isso cada dependência do grafo tem critério próprio, verificado com as duas pontas funcionando.
+A Catraca vende ingressos para eventos pequenos. Este documento transforma o [brief da fundadora](brief.md) (regras R01 a R13) em features que se conectam. A tentativa anterior falhou no encontro entre features, não dentro delas; por isso cada dependência do grafo tem critério próprio, verificado com as duas pontas funcionando.
 
 ## Usuários
 

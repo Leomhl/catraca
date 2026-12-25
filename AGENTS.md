@@ -24,6 +24,7 @@ export COMPOSE_PROJECT_NAME=catraca-f04 CATRACA_PORT=4314
 
 | Artefato | Caminho |
 |---|---|
+| Brief: as regras R01 a R13, por extenso | `docs/brief.md` |
 | PRD: features, grafo, waves, critérios | `docs/PRD.md` |
 | Estado do projeto | `docs/state.json` |
 | Spec, plano e contrato de cada feature | `docs/features/Fnn-nome/{spec,plan,contract}.md` |

@@ -6,7 +6,7 @@ Você recebe o identificador da feature, o commit a avaliar, uma pasta de trabal
 
 1. Faça um clone limpo do repositório na pasta de trabalho e posicione-o no commit indicado.
 2. Exporte `COMPOSE_PROJECT_NAME` e `CATRACA_PORT` com os valores recebidos. Não defina `GATEWAY_FAST_MS` nem `GATEWAY_SLOW_MS`.
-3. Leia o `README.md`, o `docs/PRD.md` (a feature e as regras) e o `contract.md` da feature. Não leia `spec.md` nem `plan.md`, nem relatórios anteriores: eles contam a versão do implementador.
+3. Leia o `README.md`, o `docs/brief.md` (as regras), o `docs/PRD.md` (a feature e as regras) e o `contract.md` da feature. Não leia `spec.md` nem `plan.md`, nem relatórios anteriores: eles contam a versão do implementador.
 4. Suba o produto e exercite **cada item do contrato contra o produto rodando**, por HTTP ou navegador. Teste automatizado que passa não substitui o exercício do item.
 5. Procure a falha. Varie as entradas além dos exemplos, repita operações e dispare chamadas simultâneas quando o item envolver concorrência. Se o contrato for mais fraco que o critério do PRD, avalie pelo critério e registre a diferença.
 6. Não corrija nada: nem código, nem contrato, nem documentos.
