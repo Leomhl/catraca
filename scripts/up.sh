@@ -17,7 +17,7 @@ listening() { (exec 3<>"/dev/tcp/$1/$port") 2>/dev/null; }
 own_port="$(docker compose port app 4310 2>/dev/null || true)"
 if listening ::1 || { [[ "$own_port" != *":$port" ]] && listening 127.0.0.1; }; then
   echo "ERRO: a porta $port já está em uso por outro processo." >&2
-  echo "Libere a porta ou escolha outra: CATRACA_PORT=4311 ./scripts/up.sh" >&2
+  echo "Libere a porta ou escolha outra: CATRACA_PORT=$((port + 1)) ./scripts/up.sh" >&2
   exit 1
 fi
 
