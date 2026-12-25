@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { APPROVED, createEvent, eventFields, organizerA, partner, start, stop } from "./helpers.ts";
+import { config } from "../src/config.ts";
+import { pool } from "../src/db.ts";
+import {
+  APPROVED,
+  createEvent,
+  createPublished,
+  eventFields,
+  eventually,
+  occupancy,
+  organizerA,
+  partner,
+  partnerBuy,
+  SLOW_DECLINED,
+  start,
+  stop,
+  ticketStatuses,
+} from "./helpers.ts";
 
 before(start);
 after(stop);
@@ -13,6 +29,9 @@ async function listed(eventId: string) {
 }
 
 const UNAUTHORIZED = { status: 401, body: { error: "unauthorized" } };
+const INVALID = { status: 422, body: { error: "invalid_request" } };
+const NOT_AVAILABLE = { status: 404, body: { error: "event_not_available" } };
+const SOLD_OUT = { status: 409, body: { error: "sold_out" } };
 
 test("F04-C1: sem chave válida, 401 antes de qualquer outra verificação", async () => {
   const { cookie } = await organizerA();
@@ -75,4 +94,76 @@ test("X-F04-F02: a listagem acompanha publicação e edição", async () => {
     priceCents: 15050,
     availableSeats: 3,
   });
+});
+
+test("F04-C2: corpo inválido responde 422 e não cria ingresso", async () => {
+  const id = await createPublished(await organizerA());
+  const buyerEmail = "ana@example.com";
+  const valid = { buyerEmail, cardNumber: APPROVED };
+  const json = "application/json";
+  const bodies = [
+    {},
+    { buyerEmail },
+    { cardNumber: APPROVED },
+    ...["", "ana", "ana@", 1, null].map((value) => ({ ...valid, buyerEmail: value })),
+    ...["", "123", `${APPROVED}0`, "400000000000000a", Number(APPROVED), [APPROVED]].map(
+      (value) => ({ ...valid, cardNumber: value }),
+    ),
+    { ...valid, extra: "x".repeat(200_000) },
+    null,
+    [],
+    "texto",
+  ];
+  const invalid: [string | undefined, string][] = [
+    ...bodies.map((body): [string, string] => [json, JSON.stringify(body)]),
+    [json, ""],
+    [json, "{quebrado"],
+    [`${json}; charset=desconhecido`, JSON.stringify(valid)],
+    ["text/plain", JSON.stringify(valid)],
+    [undefined, JSON.stringify(valid)],
+  ];
+  for (const [type, body] of invalid) {
+    const reply = await partner(`/events/${id}/purchases`, {
+      method: "POST",
+      headers: { "x-api-key": config.partnerApiKey, ...(type && { "content-type": type }) },
+      // Em bytes, para o fetch não inventar um Content-Type.
+      body: new TextEncoder().encode(body),
+    });
+    assert.deepEqual(reply, INVALID, `${type} ${body.slice(0, 80)}`);
+  }
+  assert.deepEqual(await ticketStatuses(id), []);
+});
+
+test("F04-C2: corpo, evento e vaga são verificados nesta ordem", async () => {
+  const organizer = await organizerA();
+  const draft = await createEvent(organizer);
+  for (const id of ["evt_inexistente", draft]) {
+    assert.deepEqual(await partnerBuy(id, "123"), INVALID);
+    assert.deepEqual(await partnerBuy(id), NOT_AVAILABLE);
+  }
+  assert.deepEqual(await ticketStatuses(draft), []);
+
+  const full = await createPublished(organizer, { capacity: "1" });
+  assert.equal((await partnerBuy(full)).status, 202);
+  assert.deepEqual(await partnerBuy(full, "123"), INVALID);
+  assert.deepEqual(await partnerBuy(full), SOLD_OUT);
+});
+
+test("X-F04-F03a: a compra nasce pendente, ocupa vaga e recebe a resposta do gateway", async () => {
+  const id = await createPublished(await organizerA());
+  const { status, body } = await partnerBuy(id);
+  assert.equal(status, 202);
+  const { rows } = await pool.query("SELECT * FROM tickets WHERE event_id = $1", [id]);
+  assert.deepEqual(body, { ticketId: rows[0].id, code: rows[0].code, status: "pending" });
+  assert.equal(rows[0].buyer_email, "ana@example.com");
+  assert.equal(rows[0].user_id, null);
+
+  assert.equal((await partnerBuy(id, SLOW_DECLINED)).status, 202);
+  assert.equal((await listed(id)).availableSeats, 0);
+  await eventually(
+    () => ticketStatuses(id),
+    (statuses) => statuses.join() === "confirmed,declined",
+  );
+  assert.equal((await listed(id)).availableSeats, 1);
+  assert.deepEqual(await occupancy(id), { occupied: 1, capacity: 2 });
 });

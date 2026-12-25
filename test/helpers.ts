@@ -125,6 +125,14 @@ export async function partner(
   return { status: response.status, body: await response.json() };
 }
 
+export function partnerBuy(eventId: string, cardNumber = APPROVED) {
+  return partner(`/events/${eventId}/purchases`, {
+    method: "POST",
+    headers: { "x-api-key": config.partnerApiKey, "content-type": "application/json" },
+    body: JSON.stringify({ buyerEmail: "ana@example.com", cardNumber }),
+  });
+}
+
 export async function newParticipant(): Promise<Client> {
   const client = new Client();
   await client.post("/cadastro", { name: "Ana", email: uniqueEmail(), password: "segredo1" });
