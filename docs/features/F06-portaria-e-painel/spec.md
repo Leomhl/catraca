@@ -8,7 +8,7 @@
 - **Código digitado**: espaços nas pontas são ignorados, e minúsculas viram maiúsculas.
 - **Resposta na mesma página**: o resultado do check-in aparece na página de gestão, com o painel já atualizado. As situações da lista são resultados normais da portaria, com status 200.
 - **Painel calculado dos ingressos**, em uma única consulta, sem contadores próprios que possam divergir. A receita soma `price_cents` dos confirmados, então estorno sai dela sozinho.
-- **Vagas disponíveis** vêm da mesma `availableSeats` da vitrine e da API.
+- **Vagas disponíveis** vêm da mesma `availableSeats` da vitrine e da API, com o evento lido na mesma consulta dos ingressos: os números do painel são todos do mesmo instante.
 - **`checkedIn` depois do estorno**: o ingresso que entrou e foi estornado conserva `checkedIn: true`, porque a entrada aconteceu. O painel conta check-ins só entre os confirmados (R12), então mostra zero.
 
 ## Rota
