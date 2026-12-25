@@ -1,0 +1,7 @@
+{
+  "name": "catraca-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node fluxo-avaliador.mjs" },
+  "dependencies": { "playwright": "1.66.1" }
+}
