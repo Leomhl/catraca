@@ -12,9 +12,9 @@
       "id": "F02",
       "name": "Eventos e vitrine",
       "wave": 2,
-      "status": "em_andamento",
+      "status": "concluida",
       "folder": "docs/features/F02-eventos-e-vitrine",
-      "latestReport": null
+      "latestReport": "docs/features/F02-eventos-e-vitrine/evaluations/001.md"
     },
     {
       "id": "F03",
