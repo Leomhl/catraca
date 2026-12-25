@@ -8,6 +8,7 @@ import {
   createEvent,
   createPublished,
   DECLINED,
+  eventFields,
   eventually,
   newParticipant,
   occupancy,
@@ -93,4 +94,33 @@ test("X-F05-F03a e F05-C1: estorna, cancela e libera as vagas; repetir não tem 
   assert.equal((await occupancy(id)).occupied, 0);
   const mine = (await buyer.get("/meus-ingressos")).text;
   assert.ok(mine.includes("estornado") && mine.includes("cancelado"));
+});
+
+test("X-F05-F02: cancelado sai da vitrine, não vende, não edita e não republica", async () => {
+  const organizer = await organizerA();
+  const buyer = await newParticipant();
+  const name = `Cancelado ${Date.now()}`;
+  const id = await createEvent(organizer, { name });
+  const path = `/organizador/eventos/${id}`;
+  assert.doesNotMatch((await organizer.get(path)).text, /Cancelar evento/);
+  await organizer.post(`${path}/publicar`);
+  assert.match((await organizer.get(path)).text, /Cancelar evento/);
+  assert.ok((await buyer.get("/")).text.includes(name));
+  await cancel(organizer, id);
+
+  assert.ok(!(await buyer.get("/")).text.includes(name));
+  assert.equal((await buyer.get(`/eventos/${id}`)).status, 404);
+  assert.equal((await buy(buyer, id)).status, 404);
+  assert.deepEqual(await ticketStatuses(id), []);
+
+  const edit = await organizer.post(`${path}/editar`, eventFields({ name: "Outro nome" }));
+  assert.equal(edit.status, 422);
+  assert.match(edit.text, /não pode ser editado/);
+  const publish = await organizer.post(`${path}/publicar`);
+  assert.equal(publish.status, 422);
+  assert.match(publish.text, /não pode ser publicado/);
+
+  const page = (await organizer.get(path)).text;
+  assert.ok(page.includes("Evento cancelado") && page.includes(name));
+  assert.doesNotMatch(page, /\/(editar|publicar|cancelar)"/);
 });

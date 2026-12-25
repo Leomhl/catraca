@@ -69,10 +69,20 @@ export type ManageState = { form?: EventForm; error?: string };
 
 export function manageView(event: Event, state: ManageState): Html {
   const path = `/organizador/eventos/${event.id}`;
-  return html`
+  const summary = html`
 <p>Situação: <strong>${STATUS_LABEL[event.status]}</strong></p>
-<p>${formatDateTime(event.starts_at)} | ${event.venue} | lotação ${event.capacity} | ${formatPrice(event.price_cents)}</p>
+<p>${formatDateTime(event.starts_at)} | ${event.venue} | lotação ${event.capacity} | ${formatPrice(event.price_cents)}</p>`;
+  if (event.status === "cancelled") {
+    return html`${errorNotice(state.error)}<p class="notice">Evento cancelado</p>${summary}`;
+  }
+  return html`${summary}
 ${event.status === "draft" && html`<form method="post" action="${path}/publicar"><button>Publicar</button></form>`}
 <h2>Editar</h2>
-${eventForm(`${path}/editar`, "Salvar", state.form ?? formOf(event), state.error)}`;
+${eventForm(`${path}/editar`, "Salvar", state.form ?? formOf(event), state.error)}
+${
+  event.status === "published" &&
+  html`<h2>Cancelar</h2>
+<p>O cancelamento não tem volta: o evento sai de venda, os ingressos confirmados são estornados e os pendentes, cancelados.</p>
+<form method="post" action="${path}/cancelar"><button>Cancelar evento</button></form>`
+}`;
 }
