@@ -1,0 +1,42 @@
+name: ${COMPOSE_PROJECT_NAME:-catraca}
+
+services:
+  db:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  app:
+    build:
+      context: .
+      target: app
+    init: true
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PORT: "4310"
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-parceiro-teste}
+      GATEWAY_FAST_MS: ${GATEWAY_FAST_MS:-}
+      GATEWAY_SLOW_MS: ${GATEWAY_SLOW_MS:-}
+    ports:
+      - "127.0.0.1:${CATRACA_PORT:-4310}:4310"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4310/saude"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  db-data:
