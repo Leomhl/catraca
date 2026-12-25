@@ -28,9 +28,9 @@
       "id": "F04",
       "name": "API de parceiros",
       "wave": 4,
-      "status": "em_andamento",
+      "status": "concluida",
       "folder": "docs/features/F04-api-de-parceiros",
-      "latestReport": null
+      "latestReport": "docs/features/F04-api-de-parceiros/evaluations/001.md"
     },
     {
       "id": "F05",
@@ -44,7 +44,7 @@
       "id": "F06",
       "name": "Portaria e painel",
       "wave": 5,
-      "status": "pendente",
+      "status": "em_andamento",
       "folder": "docs/features/F06-portaria-e-painel",
       "latestReport": null
     }
