@@ -10,9 +10,12 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-# Se a porta já é da própria Catraca, subir de novo é permitido.
+listening() { (exec 3<>"/dev/tcp/$1/$port") 2>/dev/null; }
+
+# Em 127.0.0.1 a porta pode ser da própria Catraca: subir de novo é permitido. Em ::1 é sempre de
+# outro processo, que responderia por "localhost" no lugar dela.
 own_port="$(docker compose port app 4310 2>/dev/null || true)"
-if [[ "$own_port" != *":$port" ]] && (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+if listening ::1 || { [[ "$own_port" != *":$port" ]] && listening 127.0.0.1; }; then
   echo "ERRO: a porta $port já está em uso por outro processo." >&2
   echo "Libere a porta ou escolha outra: CATRACA_PORT=4311 ./scripts/up.sh" >&2
   exit 1
