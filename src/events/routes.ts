@@ -2,6 +2,7 @@ import { type Request, type Response, Router } from "express";
 import { field } from "../http/form.ts";
 import { page } from "../http/layout.ts";
 import { currentUser, signedUser } from "../http/session.ts";
+import { cancelEvent } from "./cancellation.ts";
 import {
   createEvent,
   type Event,
@@ -87,6 +88,12 @@ organizerRoutes.post("/eventos/:id/editar", async (req, res) => {
 
 organizerRoutes.post("/eventos/:id/publicar", async (_req, res) => {
   const error = await publishEvent(managedEvent(res).id);
+  if (error) return sendManagePage(res, { error });
+  res.redirect(303, managePath(res));
+});
+
+organizerRoutes.post("/eventos/:id/cancelar", async (_req, res) => {
+  const error = await cancelEvent(managedEvent(res).id);
   if (error) return sendManagePage(res, { error });
   res.redirect(303, managePath(res));
 });
