@@ -14,7 +14,8 @@ while IFS= read -r report; do
 done < <(git ls-files 'docs/features/*/evaluations/*.md')
 echo "ok"
 
-compose=(docker compose -f compose.gates.yaml)
+# -p explícito: COMPOSE_PROJECT_NAME no ambiente venceria o nome declarado no arquivo.
+compose=(docker compose -p "${COMPOSE_PROJECT_NAME:-catraca}-gates" -f compose.gates.yaml)
 cleanup() { "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
