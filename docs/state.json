@@ -1,0 +1,52 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "name": "Contas e acesso",
+      "wave": 1,
+      "status": "em_andamento",
+      "folder": "docs/features/F01-contas-e-acesso",
+      "latestReport": null
+    },
+    {
+      "id": "F02",
+      "name": "Eventos e vitrine",
+      "wave": 2,
+      "status": "pendente",
+      "folder": "docs/features/F02-eventos-e-vitrine",
+      "latestReport": null
+    },
+    {
+      "id": "F03",
+      "name": "Compra e vagas",
+      "wave": 3,
+      "status": "pendente",
+      "folder": "docs/features/F03-compra-e-vagas",
+      "latestReport": null
+    },
+    {
+      "id": "F04",
+      "name": "API de parceiros",
+      "wave": 4,
+      "status": "pendente",
+      "folder": "docs/features/F04-api-de-parceiros",
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "name": "Cancelamento",
+      "wave": 4,
+      "status": "pendente",
+      "folder": "docs/features/F05-cancelamento",
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "name": "Portaria e painel",
+      "wave": 5,
+      "status": "pendente",
+      "folder": "docs/features/F06-portaria-e-painel",
+      "latestReport": null
+    }
+  ]
+}
