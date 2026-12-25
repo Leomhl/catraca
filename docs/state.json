@@ -44,9 +44,9 @@
       "id": "F06",
       "name": "Portaria e painel",
       "wave": 5,
-      "status": "em_andamento",
+      "status": "concluida",
       "folder": "docs/features/F06-portaria-e-painel",
-      "latestReport": null
+      "latestReport": "docs/features/F06-portaria-e-painel/evaluations/001.md"
     }
   ]
 }
