@@ -3,6 +3,7 @@ name: catraca
 services:
   db:
     image: postgres:16.15-alpine
+    restart: on-failure
     environment:
       POSTGRES_USER: catraca
       POSTGRES_PASSWORD: catraca
