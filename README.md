@@ -53,8 +53,8 @@ Chave de parceiro (`$KEY`): `catraca-parceiro-teste`
 
 **PRs da wave paralela (wave 4)**
 
-- F04, branch `feat/f04-api-de-parceiros`: PR_F04_URL
-- F05, branch `feat/f05-cancelamento`: PR_F05_URL
+- F04, branch `feat/f04-api-de-parceiros`: https://github.com/Leomhl/catraca/pull/1
+- F05, branch `feat/f05-cancelamento`: https://github.com/Leomhl/catraca/pull/2
 
 As duas branches foram desenvolvidas ao mesmo tempo e integradas à `main` na máquina local, antes de o repositório ir para o GitHub. Os PRs foram abertos na publicação, com os commits originais, e por isso a data de abertura deles é posterior à dos merges.
 
