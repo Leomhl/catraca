@@ -77,6 +77,7 @@ A prova está nos testes com chamadas paralelas (última vaga, API contra vitrin
 - A F01 foi reprovada na primeira avaliação: a subida não percebia a porta ocupada só em IPv6, e `localhost` respondia pelo outro processo. Corrigido e aprovado na rodada seguinte.
 - As primeiras tentativas de avaliar F02, F03 e a segunda rodada da F01 foram interrompidas por uma queda do Docker na máquina, antes de haver relatório. Foram refeitas do zero, uma por vez, com avaliadores novos.
 - O implementador da F04 apontou que o contrato não dizia os campos do corpo da compra. O contrato foi completado antes da avaliação.
+- No fluxo completo em clone limpo, uma confirmação levou 4,4 s, perto demais do limite de 5 s. O teto do atraso rápido do gateway baixou de 4,3 para 3,5 s, e a F03 foi avaliada de novo.
 
 ## Fluxo do avaliador automatizado
 

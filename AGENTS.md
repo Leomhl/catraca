@@ -30,6 +30,7 @@ export COMPOSE_PROJECT_NAME=catraca-f04 CATRACA_PORT=4314
 | Spec, plano e contrato de cada feature | `docs/features/Fnn-nome/{spec,plan,contract}.md` |
 | Relatórios de avaliação | `docs/features/Fnn-nome/evaluations/NNN.md` |
 | Instruções do implementador e do avaliador | `docs/prompts/` |
+| Fluxo do avaliador (passos 2 a 16), com navegador, contra o produto no ar | `e2e/` |
 | Código, migrações e testes | `src/`, `migrations/`, `test/` |
 
 ## Ciclo de uma feature
