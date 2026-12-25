@@ -194,3 +194,30 @@ test("F04-C3 e X-F04-F03a: a consulta mostra ingressos dos dois canais", async (
   await pool.query("UPDATE tickets SET checked_in_at = now() WHERE id = $1", [rows[0].id]);
   assert.equal((await partner(`/tickets/${rows[0].id}`)).body.checkedIn, true);
 });
+
+test("X-F04-F03b: rajada de 30 compras em lotação 5 vende cinco, em rodadas repetidas", async () => {
+  const organizer = await organizerA();
+  for (let round = 0; round < 5; round++) {
+    const id = await createPublished(organizer, { capacity: "5" });
+    const replies = await Promise.all(Array.from({ length: 30 }, () => partnerBuy(id)));
+    assert.equal(replies.filter((r) => r.status === 202).length, 5);
+    const refused = replies.filter((r) => r.status !== 202);
+    assert.equal(refused.length, 25);
+    for (const reply of refused) assert.deepEqual(reply, SOLD_OUT);
+    assert.deepEqual(await occupancy(id), { occupied: 5, capacity: 5 });
+  }
+});
+
+test("X-F04-F03b: API e vitrine disputam a mesma última vaga", async () => {
+  const organizer = await organizerA();
+  const buyer = await newParticipant();
+  for (let round = 0; round < 5; round++) {
+    const id = await createPublished(organizer, { capacity: "1" });
+    const attempts = Array.from({ length: 10 }, () => [partnerBuy(id), buy(buyer, id)]).flat();
+    const statuses = (await Promise.all(attempts)).map((r) => r.status);
+    assert.equal(statuses.filter((s) => s === 202 || s === 303).length, 1);
+    assert.equal(statuses.filter((s) => s === 409).length, 19);
+    assert.equal((await ticketStatuses(id)).length, 1);
+    assert.deepEqual(await occupancy(id), { occupied: 1, capacity: 1 });
+  }
+});
