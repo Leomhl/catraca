@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { accountRoutes } from "./accounts/routes.ts";
 import { pool } from "./db.ts";
+import { organizerRoutes, showcaseRoutes } from "./events/routes.ts";
 import { html } from "./http/html.ts";
 import { page } from "./http/layout.ts";
 import { currentUser, loadUser, requireRole } from "./http/session.ts";
@@ -23,15 +24,8 @@ export function createApp(): Express {
   });
 
   app.use(loadUser, express.urlencoded({ extended: false }));
-  app.use("/organizador", requireRole("organizer"));
-  app.use(accountRoutes);
-
-  app.get("/", (_req, res) => {
-    res.send(page("Vitrine", currentUser(res), html`<p>Nenhum evento à venda.</p>`));
-  });
-  app.get("/organizador", (_req, res) => {
-    res.send(page("Meus eventos", currentUser(res), html`<p>Nenhum evento.</p>`));
-  });
+  app.use(accountRoutes, showcaseRoutes);
+  app.use("/organizador", requireRole("organizer"), organizerRoutes);
 
   app.use((_req, res) => {
     const body = html`<p>O endereço não existe ou você não tem acesso a ele.</p>`;

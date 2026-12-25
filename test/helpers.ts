@@ -65,3 +65,35 @@ export const participant = () => login("participante@catraca.test");
 
 let sequence = 0;
 export const uniqueEmail = () => `teste.${process.pid}.${Date.now()}.${sequence++}@example.com`;
+
+const DAY = 86_400_000;
+export const inDays = (days: number) =>
+  new Date(Date.now() + days * DAY).toISOString().slice(0, 16);
+
+export const eventFields = (overrides: Record<string, string> = {}) => ({
+  name: `Show ${sequence++}`,
+  startsAt: inDays(30),
+  venue: "Bar do Zé",
+  capacity: "2",
+  price: "100,00",
+  ...overrides,
+});
+
+/** Cria um evento e devolve o id. */
+export async function createEvent(
+  organizer: Client,
+  overrides: Record<string, string> = {},
+): Promise<string> {
+  const reply = await organizer.post("/organizador/eventos", eventFields(overrides));
+  if (reply.status !== 303 || !reply.location) throw new Error(`evento não criado: ${reply.text}`);
+  return reply.location.split("/").at(-1) as string;
+}
+
+export async function createPublished(
+  organizer: Client,
+  overrides: Record<string, string> = {},
+): Promise<string> {
+  const id = await createEvent(organizer, overrides);
+  await organizer.post(`/organizador/eventos/${id}/publicar`);
+  return id;
+}
