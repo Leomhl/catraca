@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { pool } from "../src/db.ts";
 import {
   APPROVED,
@@ -16,6 +17,7 @@ import {
   organizerB,
   participant,
   SLOW_APPROVED,
+  SLOW_DECLINED,
   start,
   stop,
   ticketStatuses,
@@ -25,6 +27,20 @@ before(start);
 after(stop);
 
 const cancel = (client: Client, id: string) => client.post(`/organizador/eventos/${id}/cancelar`);
+
+/** Espera o gateway entregar todas as respostas do evento, inclusive as que serão ignoradas. */
+const allDelivered = (id: string) =>
+  eventually(
+    async () => {
+      const { rows } = await pool.query<{ waiting: number }>(
+        `SELECT count(*) AS waiting FROM charges c JOIN tickets t ON t.id = c.ticket_id
+          WHERE t.event_id = $1 AND c.delivered_at IS NULL`,
+        [id],
+      );
+      return rows[0]?.waiting;
+    },
+    (waiting) => waiting === 0,
+  );
 
 async function eventStatus(id: string): Promise<string> {
   const { rows } = await pool.query("SELECT status FROM events WHERE id = $1", [id]);
@@ -123,4 +139,43 @@ test("X-F05-F02: cancelado sai da vitrine, não vende, não edita e não republi
   const page = (await organizer.get(path)).text;
   assert.ok(page.includes("Evento cancelado") && page.includes(name));
   assert.doesNotMatch(page, /\/(editar|publicar|cancelar)"/);
+});
+
+test("X-F05-F03b: a resposta que chega depois do cancelamento não muda ingresso", async () => {
+  const organizer = await organizerA();
+  const buyer = await newParticipant();
+  const id = await createPublished(organizer, { capacity: "5" });
+  await buy(buyer, id, APPROVED);
+  await allDelivered(id);
+  await buy(buyer, id, SLOW_APPROVED);
+  await buy(buyer, id, SLOW_DECLINED);
+  await cancel(organizer, id);
+  const expected = ["refunded", "cancelled", "cancelled"];
+  assert.deepEqual(await ticketStatuses(id), expected);
+
+  await allDelivered(id);
+  assert.deepEqual(await ticketStatuses(id), expected);
+  assert.equal((await occupancy(id)).occupied, 0);
+});
+
+test("X-F05-F03c: cancelamento junto com compras e respostas não deixa ingresso ativo", async () => {
+  const organizer = await organizerA();
+  const buyers = await Promise.all(Array.from({ length: 4 }, newParticipant));
+  // Do cancelamento no meio das compras até o meio das respostas do gateway (100 a 300 ms).
+  for (const delay of [0, 0, 10, 20, 40, 100, 150, 200, 250, 300, 400]) {
+    const id = await createPublished(organizer, { capacity: "20" });
+    const purchases = Array.from({ length: 20 }, (_, i) => buy(buyers[i % 4] as Client, id));
+    await sleep(delay);
+    assert.equal((await cancel(organizer, id)).status, 303);
+    for (const reply of await Promise.all(purchases)) {
+      assert.ok([303, 404].includes(reply.status), `compra respondeu ${reply.status}`);
+    }
+    await allDelivered(id);
+    const statuses = await ticketStatuses(id);
+    assert.ok(
+      statuses.every((s) => s === "refunded" || s === "cancelled"),
+      `${delay} ms: ${statuses}`,
+    );
+    assert.equal((await occupancy(id)).occupied, 0);
+  }
 });
