@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/app.ts";
+import { config } from "../src/config.ts";
 import { pool } from "../src/db.ts";
 import { migrate } from "../src/migrate.ts";
 import { SEED_PASSWORD, seed } from "../src/seed.ts";
@@ -109,6 +110,27 @@ export const SLOW_DECLINED = "4000000000000004";
 
 export function buy(client: Client, eventId: string, cardNumber = APPROVED, requestId = "") {
   return client.post(`/eventos/${eventId}/comprar`, { cardNumber, requestId });
+}
+
+/** Chamada à API de parceiros, com a chave válida se os cabeçalhos não forem informados. */
+export async function partner(
+  path: string,
+  init: RequestInit = {},
+  // biome-ignore lint/suspicious/noExplicitAny: cada teste confere o formato que espera.
+): Promise<{ status: number; body: any }> {
+  const response = await fetch(`${base}/api/partner${path}`, {
+    headers: { "x-api-key": config.partnerApiKey },
+    ...init,
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+export function partnerBuy(eventId: string, cardNumber = APPROVED) {
+  return partner(`/events/${eventId}/purchases`, {
+    method: "POST",
+    headers: { "x-api-key": config.partnerApiKey, "content-type": "application/json" },
+    body: JSON.stringify({ buyerEmail: "ana@example.com", cardNumber }),
+  });
 }
 
 export async function newParticipant(): Promise<Client> {

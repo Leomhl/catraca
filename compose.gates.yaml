@@ -22,6 +22,7 @@ services:
     init: true
     environment:
       DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PARTNER_API_KEY: chave-dos-gates
       GATEWAY_FAST_MS: 100-300
       GATEWAY_SLOW_MS: 3000-3500
     depends_on:
