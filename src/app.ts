@@ -5,6 +5,7 @@ import { organizerRoutes, showcaseRoutes } from "./events/routes.ts";
 import { html } from "./http/html.ts";
 import { page } from "./http/layout.ts";
 import { currentUser, loadUser, requireRole } from "./http/session.ts";
+import { ticketRoutes } from "./tickets/routes.ts";
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   // Erros do Express e do leitor de corpo trazem o status 4xx adequado.
@@ -18,13 +19,21 @@ export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
 
+  app.use((req, res, next) => {
+    // O PostgreSQL não aceita o caractere nulo em texto.
+    req.url = req.url.replaceAll("%00", "");
+    // Voltar no navegador traz a página atual, não uma cópia com status ou formulário velho.
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+
   app.get("/saude", async (_req, res) => {
     await pool.query("SELECT 1");
     res.send("ok");
   });
 
   app.use(loadUser, express.urlencoded({ extended: false }));
-  app.use(accountRoutes, showcaseRoutes);
+  app.use(accountRoutes, showcaseRoutes, ticketRoutes);
   app.use("/organizador", requireRole("organizer"), organizerRoutes);
 
   app.use((_req, res) => {

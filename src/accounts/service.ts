@@ -9,7 +9,7 @@ export type User = { id: string; name: string; email: string; role: Role };
 const scryptAsync = promisify<string, string, number, Buffer>(scrypt);
 export const SESSION_DAYS = 7;
 
-const EMAIL = /^[^\s@<>"]+@[^\s@<>".]+(\.[^\s@<>".]+)+$/;
+const EMAIL = /^[^\s\p{Cc}@<>"]+@[^\s\p{Cc}@<>".]+(\.[^\s\p{Cc}@<>".]+)+$/u;
 export function isEmail(value: string): boolean {
   return value.length <= 254 && EMAIL.test(value);
 }

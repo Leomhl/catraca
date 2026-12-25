@@ -1,7 +1,7 @@
 import { type Html, html } from "../http/html.ts";
 import { errorNotice } from "../http/layout.ts";
 import { formatDateTime, formatPrice, toInputDateTime, toInputPrice } from "./format.ts";
-import type { Event, EventForm } from "./service.ts";
+import { availableSeats, type Event, type EventForm } from "./service.ts";
 
 const STATUS_LABEL = { draft: "rascunho", published: "publicado", cancelled: "cancelado" };
 
@@ -35,8 +35,13 @@ export function showcaseView(events: Event[]): Html {
   return html`${events.map(
     (event) => html`
 <article>
-<h2>${event.name}</h2>
+<h2><a href="/eventos/${event.id}">${event.name}</a></h2>
 <p>${formatDateTime(event.starts_at)} | ${event.venue} | ${formatPrice(event.price_cents)}</p>
+${
+  availableSeats(event) === 0
+    ? html`<p><strong>Ingressos esgotados</strong></p>`
+    : html`<p>Vagas disponíveis: ${availableSeats(event)} | <a href="/eventos/${event.id}">Comprar</a></p>`
+}
 </article>`,
   )}`;
 }

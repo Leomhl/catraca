@@ -30,6 +30,7 @@ export function page(title: string, user: User | null, body: Html): string {
 <nav>
 <a href="/">Vitrine</a>
 ${user?.role === "organizer" && html`<a href="/organizador">Área do organizador</a>`}
+${user?.role === "participant" && html`<a href="/meus-ingressos">Meus ingressos</a>`}
 ${account}
 </nav>
 <main>
