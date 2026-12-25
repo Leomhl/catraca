@@ -5,7 +5,7 @@ import { config } from "../config.ts";
 import { toBrasiliaIso } from "../events/format.ts";
 import { availableSeats, listOnSale } from "../events/service.ts";
 import { isCardNumber } from "../tickets/gateway.ts";
-import { purchaseTicket } from "../tickets/service.ts";
+import { findTicket, purchaseTicket } from "../tickets/service.ts";
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest();
 const expectedKey = sha256(config.partnerApiKey);
@@ -62,6 +62,18 @@ partnerRoutes.post("/events/:id/purchases", express.json(), async (req, res) => 
   }
   const { id, code, status } = result.ticket;
   res.status(202).json({ ticketId: id, code, status });
+});
+
+partnerRoutes.get("/tickets/:id", async (req, res) => {
+  const ticket = await findTicket(req.params.id);
+  if (!ticket) return res.status(404).json({ error: "ticket_not_found" });
+  res.json({
+    ticketId: ticket.id,
+    code: ticket.code,
+    eventId: ticket.event_id,
+    status: ticket.status,
+    checkedIn: ticket.checked_in_at !== null,
+  });
 });
 
 partnerRoutes.use((_req, res) => {

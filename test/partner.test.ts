@@ -4,10 +4,12 @@ import { config } from "../src/config.ts";
 import { pool } from "../src/db.ts";
 import {
   APPROVED,
+  buy,
   createEvent,
   createPublished,
   eventFields,
   eventually,
+  newParticipant,
   occupancy,
   organizerA,
   partner,
@@ -166,4 +168,29 @@ test("X-F04-F03a: a compra nasce pendente, ocupa vaga e recebe a resposta do gat
   );
   assert.equal((await listed(id)).availableSeats, 1);
   assert.deepEqual(await occupancy(id), { occupied: 1, capacity: 2 });
+});
+
+test("F04-C3 e X-F04-F03a: a consulta mostra ingressos dos dois canais", async () => {
+  assert.deepEqual(await partner("/tickets/tkt_inexistente"), {
+    status: 404,
+    body: { error: "ticket_not_found" },
+  });
+
+  const id = await createPublished(await organizerA());
+  const buyer = await newParticipant();
+  await buy(buyer, id);
+  await partnerBuy(id);
+  const { rows } = await pool.query("SELECT id, code FROM tickets WHERE event_id = $1", [id]);
+  assert.equal(rows.length, 2);
+  for (const { id: ticketId, code } of rows) {
+    const reply = await eventually(
+      () => partner(`/tickets/${ticketId}`),
+      ({ body }) => body.status !== "pending",
+    );
+    const ticket = { ticketId, code, eventId: id, status: "confirmed", checkedIn: false };
+    assert.deepEqual(reply, { status: 200, body: ticket });
+  }
+
+  await pool.query("UPDATE tickets SET checked_in_at = now() WHERE id = $1", [rows[0].id]);
+  assert.equal((await partner(`/tickets/${rows[0].id}`)).body.checkedIn, true);
 });
